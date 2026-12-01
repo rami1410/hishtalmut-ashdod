@@ -15,7 +15,11 @@
   <div id="demo-banner" class="demo-banner hidden">מצב הדגמה – הנתונים נשמרים רק בדפדפן הזה</div>
 
   <header id="site-header" class="site-header">
-    <a class="logo" href="./" id="site-logo">פרויקטים</a>
+    <div class="brand">
+      <!-- Organization logo: put the file at img/logo.png (hidden automatically if missing) -->
+      <img id="org-logo" class="org-logo" src="img/logo.png" alt="עיריית אשדוד" onerror="this.remove()">
+      <a class="logo" href="./" id="site-logo">פרויקטים</a>
+    </div>
     <div class="header-actions">
       <span id="admin-badge" class="admin-badge hidden"><span>מצב מנהל</span> <button id="admin-logout" class="admin-logout" type="button">יציאה</button></span>
       <input id="search-input" class="search-input" type="search" placeholder="חיפוש פרויקט, מורה, נושא..." aria-label="חיפוש" autocomplete="off">

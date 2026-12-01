@@ -282,3 +282,14 @@ body.modal-open { overflow: hidden; }
 .admin-form input:focus { outline: 2px solid var(--red); outline-offset: 0; }
 .admin-error { color: #ff6b6b; font-size: .9rem; min-height: 1.2em; margin: 0; }
 .admin-actions { display: flex; gap: 10px; }
+
+/* ===== Organization logo next to site title ===== */
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.org-logo {
+  height: 38px; width: auto; display: block; flex-shrink: 0;
+  background: #fff; padding: 3px 6px; border-radius: 6px; /* white pill so dark logos stay visible */
+}
+@media (max-width: 599px) {
+  .brand { flex: 1; }
+  .org-logo { height: 30px; }
+}
