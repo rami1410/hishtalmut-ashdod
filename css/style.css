@@ -286,10 +286,10 @@ body.modal-open { overflow: hidden; }
 /* ===== Organization logo next to site title ===== */
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .org-logo {
-  height: 38px; width: auto; display: block; flex-shrink: 0;
-  background: #fff; padding: 3px 6px; border-radius: 6px; /* white pill so dark logos stay visible */
+  height: 52px; width: auto; display: block; flex-shrink: 0;
+  background: #fff; padding: 2px 4px; border-radius: 6px; /* white pill so dark logos stay visible */
 }
 @media (max-width: 599px) {
   .brand { flex: 1; }
-  .org-logo { height: 30px; }
+  .org-logo { height: 42px; }
 }
