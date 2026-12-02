@@ -293,3 +293,31 @@ body.modal-open { overflow: hidden; }
   .brand { flex: 1; }
   .org-logo { height: 42px; }
 }
+
+/* ===== Filter bar (subject / topic / age) ===== */
+.filters {
+  position: relative; z-index: 3;
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  padding: 50px var(--gutter) 6px;
+}
+.filters.hidden { display: none; }
+.filters.filters-top { padding-top: calc(var(--header-h) + 20px); }
+.filters.filters-top + .rows + .search-results,
+.filters.filters-top ~ .search-results { padding-top: 12px; }
+.filter-select {
+  background: rgba(0,0,0,.7); color: var(--text); border: 1px solid #555;
+  border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 14px; cursor: pointer;
+  max-width: 100%;
+}
+.filter-select.active { border-color: var(--red); background: rgba(229,9,20,.18); }
+.filter-select:disabled { opacity: .45; cursor: default; }
+.filter-clear {
+  background: none; border: 0; color: var(--muted); font: inherit; font-size: 14px;
+  cursor: pointer; text-decoration: underline;
+}
+.filter-clear:hover { color: #fff; }
+@media (max-width: 599px) {
+  .filters { padding-top: 46px; }
+  .filters.filters-top { padding-top: calc(var(--header-h) + 64px); }
+  .filter-select { flex: 1 1 30%; font-size: 13px; padding: 7px 8px; }
+}

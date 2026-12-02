@@ -22,13 +22,14 @@
     </div>
     <div class="header-actions">
       <span id="admin-badge" class="admin-badge hidden"><span>מצב מנהל</span> <button id="admin-logout" class="admin-logout" type="button">יציאה</button></span>
-      <input id="search-input" class="search-input" type="search" placeholder="חיפוש פרויקט, מורה, נושא..." aria-label="חיפוש" autocomplete="off">
+      <input id="search-input" class="search-input" type="search" placeholder="חיפוש פרויקט, יוצר, מוסד, נושא..." aria-label="חיפוש" autocomplete="off">
       <button id="upload-btn" class="btn btn-primary" type="button">+ העלאת פרויקט</button>
     </div>
   </header>
 
   <main id="main">
     <section id="hero" class="hero"></section>
+    <div id="filters" class="filters hidden" role="group" aria-label="סינון פרויקטים"></div>
     <div id="rows" class="rows"></div>
     <div id="search-results" class="search-results hidden"></div>
     <div id="empty-state" class="empty-state hidden"></div>

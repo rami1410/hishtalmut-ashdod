@@ -9,6 +9,8 @@ const $ = (id) => document.getElementById(id);
 // ---- State ----
 let allProjects = [];
 let query = '';
+// Active filters: subject (= category / תחום דעת), topic, age
+const filters = { category: '', topic: '', age: '' };
 let lastFocus = null;
 
 // ---- Helpers ----
@@ -112,7 +114,8 @@ function makeCard(p) {
   }
   const ov = el('div', 'card-overlay');
   ov.appendChild(el('strong', '', p.title || ''));
-  if (p.teacher) ov.appendChild(el('span', '', p.teacher));
+  const by = [p.teacher, p.institution].filter(Boolean).join(' · ');
+  if (by) ov.appendChild(el('span', '', by));
   card.appendChild(ov);
   card.addEventListener('click', () => openDetails(p));
   return card;
@@ -196,8 +199,48 @@ function renderRows(projects) {
 
 // ---- Search ----
 function matches(p, q) {
-  const hay = [p.title, p.description, p.teacher, p.category].filter(Boolean).join(' ').toLowerCase();
+  const hay = [p.title, p.description, p.teacher, p.institution, p.category, p.topic, p.age].filter(Boolean).join(' ').toLowerCase();
   return hay.includes(q);
+}
+
+function passesFilters(p) {
+  if (filters.category && categoryOf(p) !== filters.category) return false;
+  if (filters.topic && (p.topic || '').trim() !== filters.topic) return false;
+  if (filters.age && (p.age || '').trim() !== filters.age) return false;
+  return true;
+}
+
+function filtersActive() { return !!(filters.category || filters.topic || filters.age); }
+
+// ---- Filter bar ----
+const FILTER_DEFS = [
+  { key: 'category', all: 'כל תחומי הדעת', label: 'תחום דעת', get: categoryOf },
+  { key: 'topic', all: 'כל הנושאים', label: 'נושא', get: (p) => (p.topic || '').trim() },
+  { key: 'age', all: 'כל הגילאים', label: 'גיל', get: (p) => (p.age || '').trim() },
+];
+
+function renderFilters() {
+  const bar = $('filters');
+  if (!bar) return;
+  bar.replaceChildren();
+  FILTER_DEFS.forEach((d) => {
+    const values = [...new Set(allProjects.map(d.get).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'he'));
+    if (filters[d.key] && !values.includes(filters[d.key])) values.push(filters[d.key]);
+    const sel = el('select', 'filter-select' + (filters[d.key] ? ' active' : ''));
+    sel.setAttribute('aria-label', d.label);
+    const all = el('option', '', d.all); all.value = '';
+    sel.appendChild(all);
+    values.forEach((v) => { const o = el('option', '', v); o.value = v; sel.appendChild(o); });
+    sel.value = filters[d.key];
+    sel.disabled = !values.length;
+    sel.addEventListener('change', () => { filters[d.key] = sel.value; render(); });
+    bar.appendChild(sel);
+  });
+  if (filtersActive()) {
+    const clr = el('button', 'filter-clear', 'ניקוי סינון ✕'); clr.type = 'button';
+    clr.addEventListener('click', () => { filters.category = filters.topic = filters.age = ''; render(); });
+    bar.appendChild(clr);
+  }
 }
 
 function renderResults(list) {
@@ -207,7 +250,7 @@ function renderResults(list) {
     box.appendChild(el('p', 'no-results', 'לא נמצאו פרויקטים'));
     return;
   }
-  box.appendChild(el('h2', '', `תוצאות חיפוש (${list.length})`));
+  box.appendChild(el('h2', '', `${query ? 'תוצאות חיפוש' : 'תוצאות סינון'} (${list.length})`));
   const grid = el('div', 'grid');
   list.forEach((p) => grid.appendChild(makeCard(p)));
   box.appendChild(grid);
@@ -228,6 +271,9 @@ export function setSearchQuery(q) {
 function render() {
   const hero = $('hero'), rows = $('rows'), results = $('search-results'), empty = $('empty-state');
   results.classList.add('hidden'); rows.classList.add('hidden'); empty.classList.add('hidden');
+  const bar = $('filters');
+  bar.classList.toggle('hidden', !allProjects.length);
+  renderFilters();
 
   if (!allProjects.length) {
     hero.classList.add('hidden');
@@ -242,9 +288,11 @@ function render() {
     return;
   }
 
-  if (query) {
+  const filtering = !!query || filtersActive();
+  bar.classList.toggle('filters-top', filtering);
+  if (filtering) {
     hero.classList.add('hidden');
-    renderResults(allProjects.filter((p) => matches(p, query)));
+    renderResults(allProjects.filter((p) => passesFilters(p) && (!query || matches(p, query))));
     results.classList.remove('hidden');
   } else {
     renderHero(allProjects);
@@ -297,7 +345,10 @@ export function openDetails(p) {
 
   const meta = el('div', 'd-meta');
   if (p.teacher) meta.appendChild(el('span', '', p.teacher));
+  if (p.institution) meta.appendChild(el('span', '', p.institution));
   meta.appendChild(el('span', 'chip', categoryOf(p)));
+  if (p.topic) meta.appendChild(el('span', 'chip', p.topic));
+  if (p.age) meta.appendChild(el('span', 'chip', p.age));
   const date = formatDate(p.createdAt);
   if (date) meta.appendChild(el('span', '', date));
   body.appendChild(meta);

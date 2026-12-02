@@ -4,7 +4,7 @@ service cloud.firestore {
 
     // Shared validation for project documents
     function validProject(d) {
-      return d.keys().hasOnly(['title','description','teacher','category','coverImage','link','videoUrl','files','createdAt','ownerUid'])
+      return d.keys().hasOnly(['title','description','teacher','institution','category','topic','age','coverImage','link','videoUrl','files','createdAt','ownerUid'])
         && d.title is string && d.title.size() >= 1 && d.title.size() <= 120
         && (!('coverImage' in d) || (d.coverImage is string && d.coverImage.size() < 900000));
     }

@@ -89,4 +89,4 @@ python3 -m http.server 8000
 
 ---
 
-סמל העיר אשדוד: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ashdod_COA_without_transparent_background.png), ברישיון CC BY-SA 4.0.
+לוגו 60 שנה לעיר אשדוד: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:City_of_Ashdod,_Israel_%E2%80%94_60th_anniversary_logo_with_COA_%E2%80%94_colorful.svg), ברישיון CC0.

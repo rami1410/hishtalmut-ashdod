@@ -1,8 +1,9 @@
 // Upload / edit project modal.
-import { CATEGORIES } from './config.js';
+import { CATEGORIES, AGES } from './config.js';
 import { addProject, updateProject, getCachedProjects } from './db.js';
 
 const TEACHER_KEY = 'ashdod_teacher_name';
+const INSTITUTION_KEY = 'ashdod_institution';
 const MAX_BYTES = 300 * 1024;
 
 // ---------- Image compression ----------
@@ -69,6 +70,24 @@ function normalizeUrl(v) {
   } catch (e) { return null; }
 }
 
+// Input with autocomplete suggestions (existing values) – user may still type anything
+function suggestInput(id, value, suggestions, maxLength = 80, placeholder = '') {
+  const listId = id + '-list';
+  const input = el('input', { type: 'text', id, maxLength, value: value || '', placeholder, autocomplete: 'off' });
+  input.setAttribute('list', listId);
+  const dl = el('datalist', { id: listId });
+  const seen = new Set();
+  suggestions.forEach(v => {
+    const t = (v || '').trim();
+    if (t && !seen.has(t)) { seen.add(t); dl.append(el('option', { value: t })); }
+  });
+  return { input, dl };
+}
+
+function existingValues(key) {
+  return getCachedProjects().map(x => x[key]).filter(Boolean);
+}
+
 let escHandler = null;
 
 function closeModal(root) {
@@ -92,7 +111,13 @@ export function openUploadModal(existingProject) {
   const titleIn = el('input', { type: 'text', id: 'up-title', maxLength: 120, required: true, value: p.title || '' });
   let teacherInit = p.teacher || '';
   if (!editing) { try { teacherInit = localStorage.getItem(TEACHER_KEY) || ''; } catch (e) {} }
-  const teacherIn = el('input', { type: 'text', id: 'up-teacher', maxLength: 80, value: teacherInit });
+  const teacher = suggestInput('up-teacher', teacherInit, existingValues('teacher'), 80);
+  const teacherIn = teacher.input;
+  let instInit = p.institution || '';
+  if (!editing) { try { instInit = localStorage.getItem(INSTITUTION_KEY) || ''; } catch (e) {} }
+  const inst = suggestInput('up-institution', instInit, existingValues('institution'), 100, 'למשל: בית ספר אלונים');
+  const topic = suggestInput('up-topic', p.topic, existingValues('topic'), 80, 'למשל: חשמל, שברים, מים');
+  const age = suggestInput('up-age', p.age, [...AGES, ...existingValues('age')], 40, 'בחרו או הקלידו');
   const catSel = el('select', { id: 'up-category' });
   // Built-in categories + any custom ones teachers already added
   const NEW_CAT = '__new__';
@@ -101,11 +126,11 @@ export function openUploadModal(existingProject) {
     const t = (c || '').trim();
     if (t && !known.includes(t)) known.push(t);
   });
-  catSel.append(el('option', { value: '', text: 'בחרו קטגוריה' }));
+  catSel.append(el('option', { value: '', text: 'בחרו תחום דעת' }));
   known.forEach(c => catSel.append(el('option', { value: c, text: c })));
-  catSel.append(el('option', { value: NEW_CAT, text: '+ קטגוריה חדשה...' }));
+  catSel.append(el('option', { value: NEW_CAT, text: '+ תחום דעת חדש...' }));
   catSel.value = p.category || '';
-  const newCatIn = el('input', { type: 'text', id: 'up-new-category', maxLength: 40, placeholder: 'שם הקטגוריה החדשה' });
+  const newCatIn = el('input', { type: 'text', id: 'up-new-category', maxLength: 40, placeholder: 'שם תחום הדעת החדש' });
   newCatIn.classList.add('new-category-input', 'hidden');
   catSel.addEventListener('change', () => {
     const isNew = catSel.value === NEW_CAT;
@@ -178,8 +203,11 @@ export function openUploadModal(existingProject) {
   const form = el('form', { class: 'upload-form', noValidate: true });
   form.append(
     field('שם הפרויקט', titleIn, { required: true, forId: 'up-title', full: true }),
-    field('שם המורה', teacherIn, { forId: 'up-teacher' }),
-    field('קטגוריה', catSel, { forId: 'up-category', extra: newCatIn }),
+    field('שם היוצר/ת', teacherIn, { forId: 'up-teacher', extra: teacher.dl }),
+    field('מוסד', inst.input, { forId: 'up-institution', extra: inst.dl }),
+    field('תחום דעת (מקצוע)', catSel, { forId: 'up-category', extra: newCatIn }),
+    field('נושא', topic.input, { forId: 'up-topic', extra: topic.dl }),
+    field('גיל / שכבה', age.input, { forId: 'up-age', extra: age.dl }),
     field('תיאור', descIn, { full: true, forId: 'up-desc' }),
     field('תמונת כריכה', fileIn, { full: true, forId: 'up-cover', extra: preview }),
     field('קישור לפרויקט', linkIn, { forId: 'up-link' }),
@@ -228,7 +256,7 @@ export function openUploadModal(existingProject) {
     let category = catSel.value;
     if (category === NEW_CAT) {
       category = newCatIn.value.trim().replace(/\s+/g, ' ');
-      if (!category) { errBox.textContent = 'יש להזין שם לקטגוריה החדשה'; newCatIn.focus(); return; }
+      if (!category) { errBox.textContent = 'יש להזין שם לתחום הדעת החדש'; newCatIn.focus(); return; }
       // Reuse an existing category if the name matches (case/space-insensitive)
       const match = known.find(k => k.toLowerCase() === category.toLowerCase());
       if (match) category = match;
@@ -247,7 +275,10 @@ export function openUploadModal(existingProject) {
     const data = {
       title,
       teacher: teacherIn.value.trim(),
+      institution: inst.input.value.trim(),
       category,
+      topic: topic.input.value.trim(),
+      age: age.input.value.trim(),
       description: descIn.value.trim(),
       coverImage: coverData,
       link, videoUrl, files
@@ -258,7 +289,10 @@ export function openUploadModal(existingProject) {
     try {
       if (editing) await updateProject(p.id, data);
       else await addProject(data);
-      try { if (data.teacher) localStorage.setItem(TEACHER_KEY, data.teacher); } catch (e2) {}
+      try {
+        if (data.teacher) localStorage.setItem(TEACHER_KEY, data.teacher);
+        if (data.institution) localStorage.setItem(INSTITUTION_KEY, data.institution);
+      } catch (e2) {}
       closeModal(root);
       window.dispatchEvent(new CustomEvent('toast', { detail: { message: 'הפרויקט נשמר!', type: 'info' } }));
     } catch (err) {
