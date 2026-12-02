@@ -33,8 +33,8 @@ service cloud.firestore {
         && request.resource.data.createdAt == resource.data.createdAt
         && validProject(request.resource.data);
 
-      allow delete: if request.auth != null
-        && (request.auth.uid == resource.data.ownerUid || isAdmin());
+      // Only the site admin may delete projects
+      allow delete: if isAdmin();
     }
 
     match /{document=**} {

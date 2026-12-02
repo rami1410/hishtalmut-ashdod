@@ -396,7 +396,8 @@ export function openDetails(p) {
         showToast('מחיקת הפרויקט נכשלה', 'error');
       }
     });
-    actions.append(edit, del);
+    actions.append(edit);
+    if (isAdmin()) actions.append(del); // only the admin may delete
   }
   if (actions.childNodes.length) body.appendChild(actions);
 
